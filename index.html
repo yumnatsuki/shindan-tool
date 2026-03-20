@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>店舗収入だけに、頼らなくていい｜飲食店オーナーのための収益チャネル診断</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #F97316;
+      --orange-dark: #EA580C;
+      --orange-light: #FFF7ED;
+      --orange-mid: #FDBA74;
+      --cream: #FFFBF5;
+      --warm-white: #FEFCF8;
+      --brown: #431407;
+      --brown-mid: #7C2D12;
+      --warm-gray: #78716C;
+      --warm-gray-light: #D6D3D1;
+      --warm-gray-pale: #F5F5F4;
+      --text: #1C1917;
+      --text-muted: #78716C;
+      /* result type colors */
+      --event-main: #F97316;
+      --event-light: #FFF7ED;
+      --event-dark: #C2410C;
+      --retail-main: #16A34A;
+      --retail-light: #F0FDF4;
+      --retail-dark: #15803D;
+      --ec-main: #0284C7;
+      --ec-light: #F0F9FF;
+      --ec-dark: #0369A1;
+      --prep-main: #9333EA;
+      --prep-light: #FAF5FF;
+      --prep-dark: #7E22CE;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--warm-white);
+      box-shadow: 0 4px 60px rgba(120,80,40,0.10);
+    }
+
+    /* ---- SCREENS ---- */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- TOP SCREEN ---- */
+    .top-hero {
+      background: linear-gradient(160deg, #FEF3C7 0%, #FDBA74 55%, #FB923C 100%);
+      padding: 44px 28px 20px; /* 上部にタイトルが切れない余白を確保 */
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-hero::before {
+      content: "";
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+    }
+
+    .top-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -60px; left: -30px;
+      width: 160px; height: 160px;
+      background: rgba(255,255,255,0.10);
+      border-radius: 50%;
+    }
+
+    /* ---- アイキャッチ：タイトル3行 + ボタン ---- */
+    .top-eyecatch {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ボタン直後の余白をゼロに（gap で制御） */
+    .btn-hero { margin-bottom: 0; }
+
+    .top-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 0;
+    }
+
+    /* 1行目「そろそろ、」小さめ・やや透明 */
+    .title-pre {
+      font-size: min(calc((100vw - 56px) / 16), 60px);
+      font-weight: 700;
+      color: rgba(67, 20, 7, 0.55);
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+
+    /* 2・3行目 共通：極太 */
+    .title-main {
+      font-weight: 800;
+      color: #431407;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* 1行目「店舗収入だけに、」8文字 */
+    .title-line1 {
+      font-size: min(calc((100vw - 56px) / 8), 130px);
+    }
+
+    /* 2行目「頼らなくていい」7文字：ほぼ同じ幅に揃える */
+    .title-line2 {
+      font-size: min(calc((100vw - 56px) / 7), 148px);
+    }
+
+    .top-subtitle {
+      display: block;
+      width: fit-content; /* テキストにぴったり合うサイズ */
+      margin-left: auto;
+      margin-right: auto;
+      background: rgba(255,255,255,0.60);
+      backdrop-filter: blur(4px);
+      padding: 5px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      color: var(--brown-mid);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ヒーロー内ボタン */
+    .btn-hero {
+      display: block;
+      width: min(100%, 480px); /* 中央寄せで幅を制限 */
+      margin-left: auto;
+      margin-right: auto;
+      padding: 17px 32px;
+      background: linear-gradient(135deg, #FF8C00 0%, #E07000 100%);
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 20px rgba(255,140,0,0.40);
+      transition: all 0.18s cubic-bezier(.4,0,.2,1);
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(255,140,0,0.55);
+    }
+
+    .top-body {
+      padding: 4px 24px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      text-align: center;
+      max-width: 22em; /* 自然な折り返し幅 */
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .top-features {
+      background: var(--orange-light);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-features-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .feature-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(249,115,22,0.35);
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      background: var(--warm-gray-pale);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .meta-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 18px 0;
+    }
+
+    .meta-item + .meta-item {
+      border-left: 1px solid var(--warm-gray-light);
+    }
+
+    .meta-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--orange-dark);
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+
+    /* ---- PROGRESS BAR ---- */
+    .progress-header {
+      padding: 18px 24px 16px;
+      background: var(--warm-white);
+      border-bottom: 1px solid #F3EFE8;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-step-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      letter-spacing: 0.05em;
+    }
+
+    .progress-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: #EDE9E4;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange-mid) 0%, var(--orange) 100%);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ---- QUESTION SCREEN ---- */
+    .question-body {
+      padding: 28px 24px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-number {
+      display: inline-block;
+      background: var(--orange-light);
+      color: var(--orange-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      align-self: flex-start;
+    }
+
+    .question-text {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .question-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .choice-btn {
+      background: var(--warm-white);
+      border: 2px solid #EDE9E4;
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-size: 15px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(.4,0,.2,1);
+      line-height: 1.5;
+      font-family: inherit;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--orange-mid);
+      background: var(--orange-light);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(249,115,22,0.15);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--orange);
+      background: var(--orange-light);
+      color: var(--brown-mid);
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(249,115,22,0.20);
+    }
+
+    .question-nav {
+      padding: 6px 24px 20px;
+      display: flex;
+    }
+
+    .btn-back {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      font-size: 13px;
+      color: var(--warm-gray-light);
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s;
+    }
+
+    .btn-back:hover { color: var(--text-muted); }
+
+    /* ---- INTERIM SCREEN ---- */
+    .interim-body {
+      padding: 52px 28px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .interim-icon {
+      font-size: 72px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.10));
+    }
+
+    .interim-badge {
+      background: var(--orange-light);
+      color: var(--orange-dark);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    .interim-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+
+    .interim-msg {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .interim-card {
+      width: 100%;
+      background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: left;
+      box-shadow: 0 4px 20px rgba(249,115,22,0.12);
+    }
+
+    .interim-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .interim-card-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.6;
+    }
+
+    .interim-footer {
+      padding: 0 24px 44px;
+    }
+
+    /* ---- RESULT SCREEN ---- */
+    .result-hero {
+      padding: 44px 28px 36px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-hero::before {
+      content: "";
+      position: absolute;
+      top: -50px; right: -50px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 50%;
+    }
+
+    .result-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .result-icon {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+    }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.55;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-type {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .result-body {
+      padding: 0 20px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-section {
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .result-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-list li {
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .result-list li::before {
+      content: "•";
+      flex-shrink: 0;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .actions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .actions-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .action-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .cta-btn {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      border-radius: 18px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.20); }
+
+    .btn-restart {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: none;
+      border: 2px solid #EDE9E4;
+      border-radius: 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .btn-restart:hover { border-color: var(--warm-gray-light); color: var(--text); }
+
+    /* type-specific colors */
+    .type-a .result-hero { background: linear-gradient(150deg, #FEF3C7 0%, #FDBA74 60%, #F97316 100%); }
+    .type-a .result-tag { color: var(--brown-mid); }
+    .type-a .result-title { color: var(--brown); }
+    .type-a .result-type { color: var(--brown-mid); }
+    .type-a .result-section.reasons { background: var(--orange-light); }
+    .type-a .result-section-title.reasons { color: var(--orange-dark); }
+    .type-a .result-list.reasons li::before { color: var(--orange); }
+    .type-a .action-num { background: var(--orange); color: #fff; }
+    .type-a .cta-btn { background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: #fff; }
+
+    .type-b .result-hero { background: linear-gradient(150deg, #F0FDF4 0%, #86EFAC 60%, #22C55E 100%); }
+    .type-b .result-tag { color: #14532D; }
+    .type-b .result-title { color: #14532D; }
+    .type-b .result-type { color: #166534; }
+    .type-b .result-section.reasons { background: var(--retail-light); }
+    .type-b .result-section-title.reasons { color: var(--retail-dark); }
+    .type-b .result-list.reasons li::before { color: var(--retail-main); }
+    .type-b .action-num { background: var(--retail-main); color: #fff; }
+    .type-b .cta-btn { background: linear-gradient(135deg, #22C55E, #16A34A); color: #fff; }
+
+    .type-c .result-hero { background: linear-gradient(150deg, #F0F9FF 0%, #7DD3FC 60%, #0EA5E9 100%); }
+    .type-c .result-tag { color: #0C4A6E; }
+    .type-c .result-title { color: #0C4A6E; }
+    .type-c .result-type { color: #075985; }
+    .type-c .result-section.reasons { background: var(--ec-light); }
+    .type-c .result-section-title.reasons { color: var(--ec-dark); }
+    .type-c .result-list.reasons li::before { color: var(--ec-main); }
+    .type-c .action-num { background: var(--ec-main); color: #fff; }
+    .type-c .cta-btn { background: linear-gradient(135deg, #38BDF8, #0284C7); color: #fff; }
+
+    .type-d .result-hero { background: linear-gradient(150deg, #FAF5FF 0%, #D8B4FE 60%, #A855F7 100%); }
+    .type-d .result-tag { color: #3B0764; }
+    .type-d .result-title { color: #3B0764; }
+    .type-d .result-type { color: #581C87; }
+    .type-d .result-section.reasons { background: var(--prep-light); }
+    .type-d .result-section-title.reasons { color: var(--prep-dark); }
+    .type-d .result-list.reasons li::before { color: var(--prep-main); }
+    .type-d .action-num { background: var(--prep-main); color: #fff; }
+    .type-d .cta-btn { background: linear-gradient(135deg, #C084FC, #9333EA); color: #fff; }
+
+    .result-section.missing { background: var(--warm-gray-pale); }
+    .result-section.actions { background: var(--warm-gray-pale); }
+    .result-section-title.missing { color: var(--text-muted); }
+    .result-section-title.actions { color: var(--text-muted); }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--warm-gray-light);
+      line-height: 1.7;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    /* ---- PRIMARY BUTTON ---- */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+      border: none;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s cubic-bezier(.4,0,.2,1);
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(249,115,22,0.35);
+      letter-spacing: 0.01em;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(249,115,22,0.45);
+    }
+
+    /* ================================================
+       タイトル：ビューポート幅に応じて自動スケール
+       → 常に1行で収まるサイズに
+    ================================================ */
+    .top-title {
+      white-space: nowrap;
+      overflow: hidden;
+      /* モバイル: (画面幅 - 左右パディング56px) ÷ 22文字 */
+      font-size: clamp(12px, calc((100vw - 56px) / 22), 26px);
+    }
+
+    /* ================================================
+       RESPONSIVE: タブレット / PC  768px+
+    ================================================ */
+    @media (min-width: 768px) {
+
+      .app { max-width: 1100px; }
+
+      /* --- トップ画面：ヒーロー全幅 + ボディ2カラム --- */
+      #screen-top { flex-direction: column; }
+
+      .top-hero {
+        padding: 40px 48px 32px;
+        text-align: left;
+      }
+
+      /* PC: フォントサイズをアプリ幅基準で計算（常に1行・幅いっぱい） */
+      .title-line1 {
+        font-size: min(calc((min(100vw, 1100px) - 96px) / 8), 130px);
+      }
+      .title-line2 {
+        font-size: min(calc((min(100vw, 1100px) - 96px) / 7), 148px);
+      }
+
+      /* ボディ：2カラムグリッド・上下中央揃え */
+      .top-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center; /* 左右カラムを上下中央揃え */
+        gap: 28px;
+        padding: 8px 48px 36px; /* ヒーローとの余白を詰める */
+        border-top: 1px solid #F3EFE8;
+      }
+
+      .top-meta-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0; /* グリッド内でテキストが溢れないように */
+      }
+
+      .top-desc {
+        text-align: left;
+        max-width: none;
+        margin-left: 0;
+        margin-right: 0;
+        word-break: auto-phrase; /* 自然な位置で改行 */
+      }
+
+      /* --- 質問・結果画面：中央寄せ --- */
+      .progress-header {
+        max-width: 680px; margin: 0 auto; width: 100%;
+        padding: 28px 48px 0;
+      }
+      .question-body {
+        max-width: 680px; margin: 0 auto; width: 100%;
+        padding: 40px 48px 16px;
+      }
+      .question-text { font-size: 22px; }
+      .question-nav {
+        max-width: 680px; margin: 0 auto; width: 100%;
+        padding: 8px 48px 28px;
+      }
+      .choice-btn { font-size: 16px; padding: 18px 22px; }
+
+      .interim-body {
+        max-width: 600px; margin: 0 auto; width: 100%;
+        padding: 72px 40px 40px;
+      }
+      .interim-footer {
+        max-width: 600px; margin: 0 auto; width: 100%;
+        padding: 0 40px 60px;
+      }
+      .interim-title { font-size: 26px; }
+
+      .result-hero { padding: 64px 40px 48px; }
+      .result-title { font-size: 24px; }
+      .result-body {
+        max-width: 840px; margin: 0 auto; width: 100%;
+        padding: 0 40px 64px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .result-section.reasons,
+      .result-body > .cta-btn,
+      .result-body > .disclaimer,
+      .result-body > .btn-restart { grid-column: 1 / -1; }
+    }
+
+    /* ================================================
+       RESPONSIVE: 大画面  1024px+
+    ================================================ */
+    @media (min-width: 1024px) {
+      .top-hero  { padding: 48px 64px 36px; }
+      .top-body  { padding: 36px 64px; gap: 40px; }
+      .title-line1 { font-size: min(calc((min(100vw, 1100px) - 128px) / 8), 130px); }
+      .title-line2 { font-size: min(calc((min(100vw, 1100px) - 128px) / 7), 148px); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ====== TOP SCREEN ====== -->
+  <div class="screen active" id="screen-top">
+
+    <!-- ヒーロー：アイキャッチ重視、ファーストビューで完結 -->
+    <div class="top-hero">
+      <div class="top-eyecatch">
+        <div class="top-title">
+          <span class="title-main title-line1">店舗収入だけに、</span>
+          <span class="title-main title-line2">頼らなくていい</span>
+        </div>
+        <div class="top-subtitle">飲食店オーナーのための収益チャネル診断</div>
+        <button class="btn-hero" onclick="startDiagnosis()">診断をはじめる</button>
+      </div>
+    </div>
+
+    <!-- ボディ：スクロール後のコンテンツ -->
+    <div class="top-body">
+      <div class="top-features">
+        <div class="top-features-title">診断でわかること</div>
+        <div class="feature-item">
+          <div class="feature-check">✓</div>
+          <span>あなたの店に適した販売チャネル</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-check">✓</div>
+          <span>推奨する理由と現在の不足項目</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-check">✓</div>
+          <span>今すぐ始めるべき最初の3アクション</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-check">✓</div>
+          <span>次のステップへの具体的な導線</span>
+        </div>
+      </div>
+      <div class="top-meta-wrap">
+        <p class="top-desc">
+          何から始めればいいか迷ったら、まずここから。<br>あなたのお店の条件に合った最初の一歩を、一緒に見つけましょう。
+        </p>
+        <div class="top-meta">
+          <div class="meta-item">
+            <div class="meta-value">15問</div>
+            <div class="meta-label">質問数</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-value">3〜5分</div>
+            <div class="meta-label">所要時間</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-value">4分類</div>
+            <div class="meta-label">診断タイプ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====== ENTRY QUESTION SCREEN ====== -->
+  <div class="screen" id="screen-entry">
+    <div class="progress-header">
+      <div class="progress-label">
+        <span class="progress-step-name">STEP 1　入口診断</span>
+        <span class="progress-count" id="entry-count">1 / 5</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="entry-progress" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="question-body">
+      <div class="question-number" id="entry-qnum">Q1</div>
+      <div class="question-text" id="entry-qtext"></div>
+      <div class="question-note">タップして選択してください</div>
+      <div class="choices" id="entry-choices"></div>
+    </div>
+    <div class="question-nav">
+      <button class="btn-back" id="entry-back" onclick="entryBack()">← 前の質問に戻る</button>
+    </div>
+  </div>
+
+  <!-- ====== INTERIM SCREEN ====== -->
+  <div class="screen" id="screen-interim">
+    <div class="interim-body">
+      <div class="interim-icon" id="interim-icon">📊</div>
+      <div class="interim-badge">入口診断　完了</div>
+      <div class="interim-title" id="interim-title"></div>
+      <div class="interim-card">
+        <div class="interim-card-title">仮診断メッセージ</div>
+        <div class="interim-card-text" id="interim-msg"></div>
+      </div>
+      <div class="interim-msg">
+        続いて、実務条件（10問）を確認することで、あなたの店に最適な始め方を判定します。
+      </div>
+    </div>
+    <div class="interim-footer">
+      <button class="btn-primary" onclick="startDetail()">詳細診断へ進む →</button>
+    </div>
+  </div>
+
+  <!-- ====== DETAIL QUESTION SCREEN ====== -->
+  <div class="screen" id="screen-detail">
+    <div class="progress-header">
+      <div class="progress-label">
+        <span class="progress-step-name">STEP 2　詳細診断</span>
+        <span class="progress-count" id="detail-count">1 / 10</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="detail-progress" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="question-body">
+      <div class="question-number" id="detail-qnum">D1</div>
+      <div class="question-text" id="detail-qtext"></div>
+      <div class="question-note" id="detail-qnote">タップして選択してください</div>
+      <div class="choices" id="detail-choices"></div>
+    </div>
+    <div class="question-nav">
+      <button class="btn-back" onclick="detailBack()">← 前の質問に戻る</button>
+    </div>
+  </div>
+
+  <!-- ====== RESULT SCREEN ====== -->
+  <div class="screen" id="screen-result">
+    <!-- dynamically rendered -->
+  </div>
+
+</div>
+
+<script>
+  // ===========================
+  // DATA: Entry questions
+  // ===========================
+  const entryQuestions = [
+    {
+      id: "Q1",
+      text: "店舗外の売上を作りたい一番の理由は何ですか？",
+      choices: [
+        { label: "できるだけ早く追加売上を作りたい",     scores: { event: 2, retail: 1 } },
+        { label: "在庫をあまり持たずに始めたい",         scores: { event: 2, retail: 1, ec: -1 } },
+        { label: "お店のファン向け商品を作りたい",       scores: { retail: 2, ec: 1 } },
+        { label: "将来的に安定した第二収益を作りたい",   scores: { ec: 2, retail: 1 } },
+        { label: "何が向いているか整理したい",           scores: { prep: 1 } },
+      ]
+    },
+    {
+      id: "Q2",
+      text: "今、最も興味がある始め方はどれですか？",
+      choices: [
+        { label: "イベント・マルシェ・催事で売る", scores: { event: 2 } },
+        { label: "店頭で持ち帰り商品を売る",       scores: { retail: 2 } },
+        { label: "ECで販売する",                   scores: { ec: 2 } },
+        { label: "まだ決めていない",               scores: { prep: 2 } },
+      ]
+    },
+    {
+      id: "Q3",
+      text: "一番避けたいことは何ですか？",
+      choices: [
+        { label: "在庫を抱えること",       scores: { event: 2, retail: 1, ec: -1 } },
+        { label: "初期費用が大きいこと",   scores: { event: 1, retail: 1, ec: -1 } },
+        { label: "手間が増えすぎること",   scores: { retail: 2, ec: -1 } },
+        { label: "許可や確認で止まること", scores: { retail: 1, prep: 1 } },
+        { label: "売れずに終わること",     scores: { event: 1, retail: 1, prep: 1 } },
+      ]
+    },
+    {
+      id: "Q4",
+      text: "理想の進め方はどれですか？",
+      choices: [
+        { label: "とにかく早く始めたい",               scores: { event: 2, retail: 1 } },
+        { label: "小さく試してから広げたい",           scores: { event: 2, retail: 1 } },
+        { label: "手間が少ない形で始めたい",           scores: { retail: 2, event: 1, ec: -1 } },
+        { label: "多少準備しても長く続く形がいい",     scores: { ec: 2, retail: 1 } },
+      ]
+    },
+    {
+      id: "Q5",
+      text: "売りたい商品について、今の状態に近いものを選んでください",
+      choices: [
+        { label: "すでに売りたい主力商品がある",   scores: { event: 1, retail: 1, ec: 1 } },
+        { label: "いくつか候補はある",             scores: { retail: 1, ec: 1 } },
+        { label: "商品はまだ曖昧",                 scores: { prep: 2 } },
+        { label: "商品より先に方法を知りたい",     scores: { prep: 2 } },
+      ]
+    },
+  ];
+
+  // ===========================
+  // DATA: Detail questions
+  // ===========================
+  const detailQuestions = [
+    {
+      id: "D1",
+      text: "あなたのお店の業態を選んでください",
+      note: "表示内容のカスタマイズに使用します",
+      isInfoOnly: true,
+      choices: [
+        { label: "カフェ",         scores: {}, key: "cafe" },
+        { label: "焼菓子・スイーツ", scores: {}, key: "sweets" },
+        { label: "ベーカリー",     scores: {}, key: "bakery" },
+        { label: "アイス・ジェラート", scores: {}, key: "ice" },
+        { label: "レストラン",     scores: {}, key: "restaurant" },
+        { label: "その他",         scores: {}, key: "other" },
+      ]
+    },
+    {
+      id: "D2",
+      text: "売りたい商品に近いものを選んでください",
+      choices: [
+        { label: "常温で販売しやすい商品", scores: { retail: 2, event: 1, ec: 2 } },
+        { label: "冷蔵商品",               scores: { retail: 1, event: 1 } },
+        { label: "冷凍商品",               scores: { event: 1, ec: -1 } },
+        { label: "まだ決まっていない",     scores: { prep: 2 }, prepFlag: "product_undecided" },
+      ]
+    },
+    {
+      id: "D3",
+      text: "その商品の賞味期限に近いものを選んでください",
+      choices: [
+        { label: "当日〜2日程度", scores: { retail: 1, event: -1, ec: -2, prep: 1 }, prepFlag: "expiry_short" },
+        { label: "3〜7日程度",   scores: { retail: 1, event: 1 } },
+        { label: "8日以上",       scores: { ec: 2, retail: 1, event: 1 } },
+        { label: "わからない",   scores: { prep: 2 }, prepFlag: "expiry_unknown" },
+      ]
+    },
+    {
+      id: "D4",
+      text: "個包装や販売用のパッケージにしやすい商品ですか？",
+      choices: [
+        { label: "はい、しやすい",     scores: { retail: 2, event: 1, ec: 1 } },
+        { label: "工夫すればできそう", scores: { retail: 1 } },
+        { label: "難しそう",           scores: { retail: -1, ec: -1, prep: 2 }, prepFlag: "package_hard" },
+        { label: "わからない",         scores: { prep: 1 }, prepFlag: "package_unknown" },
+      ]
+    },
+    {
+      id: "D5",
+      text: "在庫を持つことについて、一番近い状況を選んでください",
+      choices: [
+        { label: "少量なら持てる",             scores: { retail: 2, ec: 1 } },
+        { label: "なるべく持ちたくない",       scores: { event: 2, retail: 1, ec: -1 } },
+        { label: "冷凍・冷蔵在庫なら少し持てる", scores: { ec: 1, retail: 1 } },
+        { label: "ほぼ持てない",               scores: { event: 2, ec: -2, prep: 1 }, prepFlag: "stock_impossible" },
+      ]
+    },
+    {
+      id: "D6",
+      text: "販売用商品の保管スペースはありますか？",
+      choices: [
+        { label: "ある",         scores: { retail: 1, ec: 1 } },
+        { label: "少しだけある", scores: { retail: 1 } },
+        { label: "ほとんどない", scores: { event: 1, retail: -1, ec: -1 }, prepFlag: "storage_none" },
+        { label: "わからない",   scores: { prep: 1 } },
+      ]
+    },
+    {
+      id: "D7",
+      text: "店舗営業とは別で、追加製造や梱包に使える余力はありますか？",
+      choices: [
+        { label: "ある程度ある",   scores: { ec: 2, retail: 1 } },
+        { label: "少しならある",   scores: { retail: 1, event: 1 } },
+        { label: "ほとんどない",   scores: { event: 1, ec: -2, prep: 1 }, prepFlag: "capacity_none" },
+        { label: "わからない",     scores: { prep: 1 } },
+      ]
+    },
+    {
+      id: "D8",
+      text: "すでに店頭での持ち帰り販売やテイクアウト実績はありますか？",
+      choices: [
+        { label: "ある",     scores: { retail: 2, ec: 1 } },
+        { label: "一部ある", scores: { retail: 1 } },
+        { label: "ない",     scores: { prep: 1 } },
+      ]
+    },
+    {
+      id: "D9",
+      text: "店舗外で売るときに使えそうな顧客資産はありますか？",
+      choices: [
+        { label: "InstagramやLINEなどの顧客接点がある",       scores: { ec: 2, retail: 1 } },
+        { label: "常連客は多いが、オンライン接点は弱い",     scores: { retail: 2, event: 1 } },
+        { label: "ほとんどない",                             scores: { event: 1, prep: 1 } },
+      ]
+    },
+    {
+      id: "D10",
+      text: "どのくらいの予算とスピード感で始めたいですか？",
+      choices: [
+        { label: "できるだけ低予算で、すぐ始めたい",       scores: { event: 2, retail: 1, ec: -1 } },
+        { label: "小さく試しながら進めたい",               scores: { event: 1, retail: 2 } },
+        { label: "少し準備しても、継続しやすい形にしたい", scores: { ec: 2, retail: 1 } },
+        { label: "まだ決めていない",                       scores: { prep: 1 } },
+      ]
+    },
+  ];
+
+  // ===========================
+  // Result definitions
+  // ===========================
+  const results = {
+    A: {
+      type: "A",
+      tag: "イベント販売先行型",
+      title: "まずはイベント販売から\n始めるのが適しています",
+      icon: "🏪",
+      reasons: [
+        "小さく試しやすい条件が揃っています",
+        "在庫負担を抑えながら始めやすい状態です",
+        "まずは短期で売れる形を検証するのに向いています",
+      ],
+      missing: [
+        "出店条件の確認",
+        "販売商品の絞り込み",
+        "包装方法の整理",
+        "当日オペレーションの確認",
+      ],
+      actions: [
+        "売る商品を1〜2品に絞る",
+        "出店条件を確認する",
+        "当日の販売方法と包装を決める",
+      ],
+      cta: "イベント販売スタートロードマップを見る",
+    },
+    B: {
+      type: "B",
+      tag: "店頭物販先行型",
+      title: "まずは店頭物販から\n始めるのが適しています",
+      icon: "🛍️",
+      reasons: [
+        "既存来店客に販売しやすい条件があります",
+        "新規チャネルより低負荷で始められます",
+        "商品の反応を見ながら改善しやすい状態です",
+      ],
+      missing: [
+        "個包装設計",
+        "販売価格の整理",
+        "SKUの絞り込み",
+        "店頭導線の設計",
+      ],
+      actions: [
+        "販売候補商品を1SKUに絞る",
+        "個包装と価格を決める",
+        "店頭でテスト販売を実施する",
+      ],
+      cta: "店頭物販立ち上げガイドを見る",
+    },
+    C: {
+      type: "C",
+      tag: "EC販売先行型",
+      title: "EC販売を視野に入れて\n進めるのが適しています",
+      icon: "💻",
+      reasons: [
+        "顧客接点があり、EC立ち上げと相性があります",
+        "商品条件が比較的ECに向いています",
+        "店舗外売上を積み上げやすい状態です",
+      ],
+      missing: [
+        "SKU整理",
+        "発送設計",
+        "在庫運用ルール",
+        "EC掲載情報の整理",
+      ],
+      actions: [
+        "ECに載せる商品を1〜2SKUに絞る",
+        "発送方法と販売頻度を決める",
+        "既存顧客向けの初回販売導線を作る",
+      ],
+      cta: "在庫少なめEC販売ロードマップを見る",
+    },
+    D: {
+      type: "D",
+      tag: "商品設計・体制整理優先型",
+      title: "今は販売方法を決める前に\n商品条件と体制整理を先に進める段階です",
+      icon: "📋",
+      reasons: [
+        "商品条件が未確定です",
+        "実行体制に不明点が多い状態です",
+        "このまま販売方法を決めると失敗しやすい状態です",
+      ],
+      missing: [
+        "売る商品の絞り込み",
+        "賞味期限の把握",
+        "パッケージ可否の確認",
+        "保管・製造余力の確認",
+      ],
+      actions: [
+        "売る候補商品を1つに絞る",
+        "賞味期限と温度帯を整理する",
+        "包装・保管・製造余力を確認する",
+      ],
+      cta: "商品販売化 事前整理キットを見る",
+    },
+  };
+
+  // ===========================
+  // State
+  // ===========================
+  let scores = { event: 0, retail: 0, ec: 0, prep: 0 };
+  let prepFlags = {};
+  let detailAnswers = {};
+  let currentEntryIdx = 0;
+  let currentDetailIdx = 0;
+  let entryAnswers = new Array(entryQuestions.length).fill(null);
+  let detailAnswersArr = new Array(detailQuestions.length).fill(null);
+  let shopType = "";
+
+  function resetState() {
+    scores = { event: 0, retail: 0, ec: 0, prep: 0 };
+    prepFlags = {};
+    detailAnswers = {};
+    currentEntryIdx = 0;
+    currentDetailIdx = 0;
+    entryAnswers = new Array(entryQuestions.length).fill(null);
+    detailAnswersArr = new Array(detailQuestions.length).fill(null);
+    shopType = "";
+  }
+
+  // ===========================
+  // Navigation helpers
+  // ===========================
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  // ===========================
+  // TOP → Entry
+  // ===========================
+  function startDiagnosis() {
+    resetState();
+    renderEntryQuestion();
+    showScreen("screen-entry");
+  }
+
+  // ===========================
+  // Entry questions
+  // ===========================
+  function renderEntryQuestion() {
+    const q = entryQuestions[currentEntryIdx];
+    const total = entryQuestions.length;
+
+    document.getElementById("entry-qnum").textContent = q.id;
+    document.getElementById("entry-qtext").textContent = q.text;
+    document.getElementById("entry-count").textContent = `${currentEntryIdx + 1} / ${total}`;
+    document.getElementById("entry-progress").style.width = `${(currentEntryIdx / total) * 100}%`;
+    document.getElementById("entry-back").style.display = currentEntryIdx === 0 ? "none" : "";
+
+    const container = document.getElementById("entry-choices");
+    container.innerHTML = "";
+    const saved = entryAnswers[currentEntryIdx];
+
+    q.choices.forEach((c, i) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn" + (saved === i ? " selected" : "");
+      btn.textContent = c.label;
+      btn.addEventListener("click", () => selectEntryChoice(i));
+      container.appendChild(btn);
+    });
+
+  }
+
+  function selectEntryChoice(idx) {
+    entryAnswers[currentEntryIdx] = idx;
+    document.querySelectorAll("#entry-choices .choice-btn").forEach((btn, i) => {
+      btn.classList.toggle("selected", i === idx);
+    });
+    // 選択後、少し間を置いて自動で次へ
+    setTimeout(() => {
+      currentEntryIdx++;
+      if (currentEntryIdx < entryQuestions.length) {
+        renderEntryQuestion();
+      } else {
+        calcEntryScores();
+        showInterim();
+      }
+    }, 350);
+  }
+
+  function entryBack() {
+    if (currentEntryIdx > 0) {
+      currentEntryIdx--;
+      renderEntryQuestion();
+    }
+  }
+
+  function calcEntryScores() {
+    // Reset entry portion (recalculate)
+    scores = { event: 0, retail: 0, ec: 0, prep: 0 };
+    entryAnswers.forEach((ansIdx, qIdx) => {
+      if (ansIdx === null) return;
+      const s = entryQuestions[qIdx].choices[ansIdx].scores;
+      Object.entries(s).forEach(([k, v]) => { scores[k] = (scores[k] || 0) + v; });
+    });
+  }
+
+  // ===========================
+  // Interim
+  // ===========================
+  function showInterim() {
+    const { event, retail, ec, prep } = scores;
+    const maxScore = Math.max(event, retail, ec);
+    const isPrepHigh = prep >= 3;
+    const isTied = (event === retail && retail === ec);
+
+    let icon, title, msg;
+
+    if (isPrepHigh || isTied || (maxScore === 0)) {
+      icon = "📋";
+      title = "販売方法より先に\n整理が必要かもしれません";
+      msg = "あなたの店舗は、販売方法より先に商品条件と体制整理を進めるのがよさそうです。詳細診断でさらに確認します。";
+    } else if (event >= retail && event >= ec) {
+      icon = "🏪";
+      title = "イベント販売との\n相性が高そうです";
+      msg = "あなたの店舗は、まずイベント販売から始める相性が高そうです。さらに詳細条件を確認して、現実的な始め方を判定します。";
+    } else if (retail >= ec) {
+      icon = "🛍️";
+      title = "店頭物販との\n相性が高そうです";
+      msg = "あなたの店舗は、まず店頭物販から始める相性が高そうです。さらに詳細条件を確認して、現実的な始め方を判定します。";
+    } else {
+      icon = "💻";
+      title = "EC販売との\n相性が高そうです";
+      msg = "あなたの店舗は、まずEC販売から始める相性が高そうです。さらに詳細条件を確認して、現実的な始め方を判定します。";
+    }
+
+    document.getElementById("interim-icon").textContent = icon;
+    document.getElementById("interim-title").textContent = title;
+    document.getElementById("interim-msg").textContent = msg;
+    showScreen("screen-interim");
+  }
+
+  // ===========================
+  // Detail questions
+  // ===========================
+  function startDetail() {
+    currentDetailIdx = 0;
+    renderDetailQuestion();
+    showScreen("screen-detail");
+  }
+
+  function renderDetailQuestion() {
+    const q = detailQuestions[currentDetailIdx];
+    const total = detailQuestions.length;
+
+    document.getElementById("detail-qnum").textContent = q.id;
+    document.getElementById("detail-qtext").textContent = q.text;
+    document.getElementById("detail-count").textContent = `${currentDetailIdx + 1} / ${total}`;
+    document.getElementById("detail-progress").style.width = `${(currentDetailIdx / total) * 100}%`;
+    document.getElementById("detail-qnote").textContent = q.note || "最も近いものを選んでください";
+
+    const container = document.getElementById("detail-choices");
+    container.innerHTML = "";
+    const saved = detailAnswersArr[currentDetailIdx];
+
+    q.choices.forEach((c, i) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn" + (saved === i ? " selected" : "");
+      btn.textContent = c.label;
+      btn.addEventListener("click", () => selectDetailChoice(i));
+      container.appendChild(btn);
+    });
+
+  }
+
+  function selectDetailChoice(idx) {
+    detailAnswersArr[currentDetailIdx] = idx;
+    document.querySelectorAll("#detail-choices .choice-btn").forEach((btn, i) => {
+      btn.classList.toggle("selected", i === idx);
+    });
+    // 選択後、少し間を置いて自動で次へ
+    setTimeout(() => {
+      currentDetailIdx++;
+      if (currentDetailIdx < detailQuestions.length) {
+        renderDetailQuestion();
+      } else {
+        calcDetailScoresAndJudge();
+      }
+    }, 350);
+  }
+
+  function detailBack() {
+    if (currentDetailIdx === 0) {
+      showScreen("screen-interim");
+      return;
+    }
+    currentDetailIdx--;
+    renderDetailQuestion();
+  }
+
+  // ===========================
+  // Scoring & Judgment
+  // ===========================
+  function calcDetailScoresAndJudge() {
+    // Add detail scores on top of entry scores
+    let detailScores = { event: 0, retail: 0, ec: 0, prep: 0 };
+    prepFlags = {};
+
+    detailAnswersArr.forEach((ansIdx, qIdx) => {
+      if (ansIdx === null) return;
+      const choice = detailQuestions[qIdx].choices[ansIdx];
+      const s = choice.scores || {};
+      Object.entries(s).forEach(([k, v]) => { detailScores[k] = (detailScores[k] || 0) + v; });
+      if (choice.prepFlag) prepFlags[choice.prepFlag] = true;
+      if (choice.key) shopType = choice.key;
+    });
+
+    // Total scores
+    const total = {
+      event:  scores.event  + detailScores.event,
+      retail: scores.retail + detailScores.retail,
+      ec:     scores.ec     + detailScores.ec,
+      prep:   scores.prep   + detailScores.prep,
+    };
+
+    // D judgment: count prep conditions
+    const prepConditions = [
+      !!prepFlags["product_undecided"],
+      !!prepFlags["expiry_unknown"],
+      (!!prepFlags["package_hard"] || !!prepFlags["package_unknown"]),
+      !!prepFlags["stock_impossible"],
+      !!prepFlags["storage_none"],
+      !!prepFlags["capacity_none"],
+    ];
+    const prepCount = prepConditions.filter(Boolean).length;
+
+    let resultType;
+    if (prepCount >= 2) {
+      resultType = "D";
+    } else {
+      // Tiebreak: retail > event > ec
+      if (total.retail >= total.event && total.retail >= total.ec) {
+        resultType = "B";
+      } else if (total.event >= total.ec) {
+        resultType = "A";
+      } else {
+        resultType = "C";
+      }
+    }
+
+    renderResult(resultType, total);
+  }
+
+  // ===========================
+  // Result rendering
+  // ===========================
+  function renderResult(type, total) {
+    const r = results[type];
+    const screen = document.getElementById("screen-result");
+
+    screen.className = `screen type-${type.toLowerCase()}`;
+
+    screen.innerHTML = `
+      <div class="result-hero">
+        <span class="result-icon">${r.icon}</span>
+        <div class="result-tag">タイプ ${r.type}　${r.tag}</div>
+        <div class="result-title">${r.title.replace(/\n/g, "<br>")}</div>
+      </div>
+      <div class="result-body">
+        <div class="result-section reasons">
+          <div class="result-section-title reasons">✦ あなたに向いている理由</div>
+          <ul class="result-list reasons">
+            ${r.reasons.map(t => `<li>${t}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="result-section missing">
+          <div class="result-section-title missing">📋 事前に確認が必要な項目</div>
+          <ul class="result-list">
+            ${r.missing.map(t => `<li>${t}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="result-section actions">
+          <div class="result-section-title actions">🚀 最初の3アクション</div>
+          <ul class="actions-list">
+            ${r.actions.map((t, i) => `
+              <li>
+                <div class="action-num">${i + 1}</div>
+                <span>${t}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+        <button class="cta-btn" onclick="alert('ロードマップページへの導線は準備中です。')">
+          ${r.cta} →
+        </button>
+        <p class="disclaimer">
+          ※この診断結果は、あなたの回答をもとにした参考情報です。販売開始前には、保健所への事前確認や関係法令の確認が必要です。許認可判断は専門機関にご相談ください。
+        </p>
+        <button class="btn-restart" onclick="restartDiagnosis()">← もう一度診断する</button>
+      </div>
+    `;
+
+    showScreen("screen-result");
+  }
+
+  function restartDiagnosis() {
+    showScreen("screen-top");
+  }
+</script>
+</body>
+</html>
